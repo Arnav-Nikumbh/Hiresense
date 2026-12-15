@@ -1,0 +1,72 @@
+# Sample job descriptions used as the background corpus for TF-IDF in resume_scorer.py.
+# They teach the scorer which words appear in almost every job ad ("team", "experience",
+# "communicate"), so those words count for little when matching a resume to a real ad.
+# These are synthetic examples written for this project, not real postings.
+# Format: one job description per paragraph, separated by a blank line. Lines starting
+# with "#" are ignored.
+
+We are looking for a backend engineer to build and maintain APIs in Python and Django. You will work closely with product and frontend teams, write clean and tested code, and take ownership of features from design to deployment. Experience with PostgreSQL, Redis and REST APIs is required. Strong communication skills and a willingness to learn are a plus.
+
+Join our team as a frontend developer working with React and TypeScript. You will turn designs into responsive, accessible user interfaces and collaborate with designers and backend engineers. We value clean code, attention to detail and clear communication. Experience with state management and testing libraries such as Jest is preferred.
+
+We are hiring a full stack developer to work on our web platform built with Node.js, Express, React and MongoDB. You will own features end to end, review code, and help improve our development process. The ideal candidate communicates clearly, works well in a team and has two or more years of professional experience.
+
+As a data scientist you will analyse large datasets, build statistical and machine learning models, and present findings to stakeholders. You should be comfortable with Python, pandas, scikit-learn and SQL. Strong problem solving and the ability to explain complex results to non-technical audiences are essential. Experience with A/B testing is a plus.
+
+We are looking for a machine learning engineer to train, evaluate and deploy models into production. You will work with data scientists and platform engineers to build reliable pipelines using PyTorch, MLflow and Docker. Experience with model monitoring and feature engineering is required. You should take ownership of your work and communicate trade-offs clearly.
+
+Our data engineering team is hiring an engineer to design and maintain batch and streaming data pipelines. You will use Apache Spark, Kafka and Airflow, and work with analysts to deliver trusted datasets in Snowflake. We look for candidates with strong SQL skills, experience with cloud data warehouses and a collaborative mindset.
+
+We need a DevOps engineer to automate infrastructure and improve our deployment pipelines. You will manage cloud resources on AWS, write infrastructure as code with Terraform, and maintain CI/CD pipelines in GitHub Actions. Experience with Docker and Linux administration is required. You will work closely with developers and be part of an on-call rotation.
+
+As a cloud engineer you will design, build and operate secure infrastructure on AWS and Azure. Responsibilities include networking, identity and access management, cost optimisation and monitoring. We are looking for someone with experience in CloudFormation or Terraform who communicates clearly and documents their work well.
+
+We are looking for an Android developer to build features for our mobile app using Kotlin and Jetpack Compose. You will collaborate with designers, product managers and backend engineers, write unit tests, and help maintain a high quality bar. Experience publishing apps on the Play Store is a plus.
+
+Join our mobile team as an iOS developer working in Swift and SwiftUI. You will ship new features, improve app performance and work closely with the rest of the team on code reviews. Experience with Core Data, networking and App Store releases is preferred. Good communication and a sense of ownership matter to us.
+
+We are hiring a QA automation engineer to build and maintain automated test suites. You will write end to end tests with Selenium, Cypress or Playwright, integrate them into CI pipelines, and work with developers to reproduce and fix bugs. Attention to detail and clear written communication are essential.
+
+As a data analyst you will turn business questions into dashboards and reports. You should be confident with SQL, Excel and Power BI or Tableau, and able to present insights to managers and stakeholders. We value curiosity, accuracy and the ability to work independently as well as in a team.
+
+We are looking for a security engineer to strengthen our application and cloud security. You will run threat modelling sessions, review code for vulnerabilities, manage security tooling and respond to incidents. Knowledge of OWASP, network security and identity management is required. You should communicate risks clearly to engineering teams.
+
+Our hardware team is hiring an embedded software engineer to develop firmware in C and C++ for microcontrollers. You will work with electrical engineers to bring up new boards, debug with oscilloscopes and logic analysers, and write reliable low level code. Experience with RTOS and communication protocols such as SPI and I2C is required.
+
+We are hiring a Java developer to build microservices with Spring Boot. You will design REST APIs, work with relational databases such as MySQL, and write unit and integration tests with JUnit. The ideal candidate has experience with Maven or Gradle, works well in an agile team and takes ownership of their work.
+
+Join us as a .NET developer building web applications in C# and ASP.NET Core. You will work with SQL Server, write clean maintainable code and collaborate with product owners on requirements. Experience with Azure and Entity Framework is a plus. Strong communication skills are expected.
+
+We are looking for a product manager to define the roadmap for our core platform. You will work closely with engineering, design and customers, write clear requirements, and prioritise work based on data and user feedback. Experience in agile teams and excellent communication and stakeholder management skills are required.
+
+As a UI/UX designer you will research user needs, create wireframes and prototypes in Figma, and work with developers to deliver polished interfaces. We are looking for a designer with a strong portfolio, an eye for detail and the ability to explain design decisions to the team.
+
+We are hiring a database administrator to manage and tune our PostgreSQL and MySQL databases. You will handle backups, replication, performance monitoring and query optimisation. Experience with high availability setups and automation scripts in Bash or Python is required. You will work closely with application developers.
+
+Our platform team is looking for a backend engineer to build high throughput services in Go. You will design microservices that communicate over gRPC, work with Kafka and PostgreSQL, and care about reliability and observability. We value engineers who take ownership, write clear documentation and work well with others.
+
+We need a platform engineer to improve developer experience across the company. You will maintain internal tooling, CI/CD pipelines, build systems and shared libraries. Experience with GitHub Actions, Docker and scripting is required. You should enjoy working closely with many teams and communicating changes clearly.
+
+We are hiring an NLP engineer to build features powered by large language models. You will work on retrieval augmented generation, embeddings, prompt design and evaluation, using Python, Hugging Face and vector databases. Experience fine-tuning transformer models is a plus. You will collaborate with product and research teams.
+
+As a computer vision engineer you will develop models for image classification, detection and segmentation. You will use PyTorch and OpenCV, build data pipelines for labelled images, and optimise models for deployment on edge devices. We look for strong problem solving skills and clear communication of results.
+
+We are offering a software engineering internship for students in their final year. Interns work on real projects with a mentor, write code in Python or Java, take part in code reviews and present their work to the team at the end of the program. We look for curiosity, eagerness to learn and good communication skills.
+
+We are looking for a technical support engineer to help customers troubleshoot our software. You will investigate issues, reproduce bugs, write clear documentation and work closely with the engineering team on fixes. Experience with Linux, SQL and scripting is helpful. Patience and excellent communication skills are essential.
+
+As a business analyst you will gather requirements from stakeholders, map business processes and translate needs into clear specifications for the development team. You should be comfortable with Excel, SQL and process modelling tools. Strong communication, documentation and stakeholder management skills are required.
+
+We are hiring a game developer to build gameplay systems in Unity using C#. You will work closely with designers and artists, optimise performance on mobile devices, and take ownership of features from prototype to release. Experience with physics, animation systems and shipping games is a plus.
+
+We are looking for a blockchain developer to write and audit smart contracts in Solidity. You will build decentralised applications, write thorough tests and work with the security team on reviews. Experience with Ethereum, Hardhat and Web3 libraries is required. Clear communication and careful attention to detail are essential.
+
+Our site reliability engineering team is hiring an SRE to keep our services fast and available. You will define service level objectives, build monitoring with Prometheus and Grafana, automate operational work and lead incident reviews. Experience running Kubernetes in production and strong Linux skills are required.
+
+We are hiring graduate software engineers to join our engineering team. You will receive training, work on production code with experienced engineers and gradually take ownership of features. We look for a degree in computer science or a related field, knowledge of at least one programming language, and good teamwork and communication skills.
+
+We are looking for a Flutter developer to build cross platform mobile apps in Dart. You will implement new screens, integrate REST APIs and Firebase, and write widget tests. You should work well in a small team, communicate clearly and be comfortable taking ownership of features.
+
+As a technical writer you will create developer documentation, API references and tutorials. You will work closely with engineers and product managers to understand features and explain them clearly. Experience with Markdown, Git and documentation tools is required. Excellent written communication is essential.
+
+We are hiring a solutions architect to design scalable systems for enterprise customers. You will gather requirements, produce architecture diagrams, and guide engineering teams through delivery on AWS or GCP. Experience with distributed systems, security and cost trade-offs is required, along with strong presentation and communication skills.

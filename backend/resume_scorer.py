@@ -1,7 +1,24 @@
 import re
-import math
-from typing import Dict, List, Any, Optional
+from functools import lru_cache
+from pathlib import Path
+from typing import Dict, List, Any, Optional, Tuple
 from collections import Counter
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+SAMPLE_JOB_DESCRIPTIONS = Path(__file__).resolve().parent / "data" / "sample_job_descriptions.txt"
+
+# Keeps tech tokens whole: "c++", "c#", "node.js". A trailing full stop is not kept.
+TOKEN_PATTERN = r"(?u)\b\w[\w+#]*(?:\.\w+)*"
+
+
+@lru_cache(maxsize=1)
+def _background_corpus() -> Tuple[str, ...]:
+    """The sample job descriptions, one string each (read once, then cached)."""
+    lines = SAMPLE_JOB_DESCRIPTIONS.read_text(encoding="utf-8").splitlines()
+    text = "\n".join(line for line in lines if not line.startswith("#"))
+    return tuple(p.strip() for p in text.split("\n\n") if p.strip())
 
 
 class ResumeScorer:
@@ -150,7 +167,7 @@ class ResumeScorer:
         return [skill for skill in ALL_SKILLS if mentions_skill(jd, skill)]
     
     def _extract_keywords(self, text: str) -> List[str]:
-        """Extract important keywords using TF-IDF-like scoring."""
+        """The 50 most frequent words in the text, ignoring stop words."""
         # Remove stop words
         stop_words = {
             'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for',
@@ -173,41 +190,19 @@ class ResumeScorer:
         return [w for w, _ in word_freq.most_common(50)]
     
     def _tfidf_similarity(self, text1: str, text2: str) -> float:
-        """Simple TF-IDF cosine similarity."""
-        stop_words = {
-            'the', 'a', 'an', 'and', 'or', 'in', 'on', 'at', 'to', 'for', 'of', 
-            'with', 'by', 'is', 'are', 'was', 'were', 'be', 'have', 'has', 'had',
-            'do', 'does', 'will', 'would', 'could', 'should', 'may', 'can', 'not'
-        }
-        
-        def tokenize(text):
-            tokens = re.findall(r'\b[a-zA-Z\+\#\.]{2,}\b', text.lower())
-            return [t for t in tokens if t not in stop_words]
-        
-        def tf(tokens):
-            freq = Counter(tokens)
-            total = max(len(tokens), 1)
-            return {t: c / total for t, c in freq.items()}
-        
-        t1 = tokenize(text1)
-        t2 = tokenize(text2)
-        
-        tf1 = tf(t1)
-        tf2 = tf(t2)
-        
-        vocab = set(tf1.keys()) | set(tf2.keys())
-        
-        v1 = [tf1.get(w, 0) for w in vocab]
-        v2 = [tf2.get(w, 0) for w in vocab]
-        
-        dot = sum(a * b for a, b in zip(v1, v2))
-        mag1 = math.sqrt(sum(a ** 2 for a in v1))
-        mag2 = math.sqrt(sum(b ** 2 for b in v2))
-        
-        if mag1 == 0 or mag2 == 0:
+        """Cosine similarity of the two texts' TF-IDF vectors.
+
+        IDF is learned from the sample job descriptions plus these two texts, so words
+        that almost every job ad uses ("team", "communicate") count for little and words
+        specific to this job ("kubernetes", "terraform") count for a lot.
+        """
+        if not text1.strip() or not text2.strip():
             return 0.0
-        
-        return min(dot / (mag1 * mag2), 1.0)
+        vectorizer = TfidfVectorizer(
+            stop_words="english", sublinear_tf=True, token_pattern=TOKEN_PATTERN
+        )
+        vectors = vectorizer.fit_transform([*_background_corpus(), text1, text2])
+        return min(float(cosine_similarity(vectors[-2], vectors[-1])[0, 0]), 1.0)
     
     def _extract_required_years(self, jd: str) -> Optional[float]:
         pattern = re.search(

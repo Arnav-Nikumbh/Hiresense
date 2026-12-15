@@ -26,6 +26,29 @@ class JobDescriptionSkillsTest(unittest.TestCase):
         self.assertEqual(result["missing_skills"], [])
 
 
+class KeywordRelevanceTest(unittest.TestCase):
+    JOB = (
+        "We are looking for a DevOps engineer who will work closely with the team to manage "
+        "Kubernetes clusters, write Terraform modules and package services with Helm. "
+        "You should communicate clearly and take ownership of your work."
+    )
+
+    def keyword_relevance(self, resume_text):
+        return score(resume_text, self.JOB)["breakdown"]["keyword_relevance"]
+
+    def test_specific_shared_terms_outweigh_generic_hiring_phrases(self):
+        # Echoes the ad's boilerplate, but none of its technical requirements.
+        generic = self.keyword_relevance(
+            "SUMMARY\nLooking for an engineer role where I will work closely with the team, "
+            "communicate clearly and take ownership of my work.\n"
+        )
+        # Shares the words that actually describe this job.
+        specific = self.keyword_relevance(
+            "SUMMARY\nManaged Kubernetes clusters, wrote Terraform modules and packaged "
+            "services with Helm charts.\n"
+        )
+        self.assertGreater(specific, generic)
+
 
 if __name__ == "__main__":
     unittest.main()
