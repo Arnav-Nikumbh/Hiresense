@@ -215,7 +215,7 @@ async def chat(req: ChatRequest):
 
 @app.get("/api/health")
 async def health():
-    return {"status":"ok","service":"HireSense AI v2","gemini_enabled":gemini.is_available(),"model":os.getenv("GEMINI_MODEL","gemini-2.0-flash")}
+    return {"status":"ok","service":"HireSense AI v2","gemini_enabled":gemini.is_available(),"model":gemini.model_name()}
 
 
 # ── JSON Resume Download ─────────────────────────────────────────
@@ -231,7 +231,7 @@ async def export_json(data: dict):
     export = {
         "meta": {
             "exported_by": "HireSense AI v2",
-            "model":       os.getenv("GEMINI_MODEL", "gemini-2.5-flash-preview-05-20"),
+            "model":       gemini.model_name(),
             "filename":    filename,
         },
         "contact":             parsed.get("contact", {}),

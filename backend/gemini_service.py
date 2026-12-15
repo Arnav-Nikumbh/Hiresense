@@ -21,7 +21,7 @@ load_dotenv(_ENV_PATH, override=False)  # override=False: dont stomp main.py loa
 def _api_key() -> str:
     return os.environ.get("GEMINI_API_KEY", "").strip()
 
-def _model() -> str:
+def model_name() -> str:
     return os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
 
 def _enabled() -> bool:
@@ -52,7 +52,7 @@ def _call(prompt: str, max_tokens: int = 1024, temperature: float = 0.3) -> str:
     from google.genai import types
     client = _get_client()
     response = client.models.generate_content(
-        model    = _model(),
+        model    = model_name(),
         contents = prompt,
         config   = types.GenerateContentConfig(
             max_output_tokens = max_tokens,
@@ -256,7 +256,7 @@ def chat_with_resume_assistant(
     # ── Call generate_content (v1 API — no model version issues) ─
     from google.genai import types as gtypes
     response = client.models.generate_content(
-        model    = _model(),
+        model    = model_name(),
         contents = contents,
         config   = gtypes.GenerateContentConfig(
             max_output_tokens = 1000,
