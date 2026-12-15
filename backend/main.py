@@ -213,21 +213,6 @@ async def chat(req: ChatRequest):
     except Exception as e:
         return JSONResponse({"reply": f"❌ Gemini error: {str(e)}", "error": True})
 
-@app.get("/api/debug")
-async def debug():
-    """Quick diagnostic — shows what the server actually sees."""
-    from dotenv import load_dotenv
-    load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
-    key = os.environ.get("GEMINI_API_KEY", "")
-    return {
-        "env_file_exists": (Path(__file__).resolve().parent.parent / ".env").exists(),
-        "api_key_set":     bool(key) and key != "your_gemini_api_key_here",
-        "api_key_preview": key[:8] + "..." if len(key) > 8 else f"[{len(key)} chars]",
-        "model":           os.environ.get("GEMINI_MODEL", "not set"),
-        "gemini_enabled":  os.environ.get("GEMINI_ENABLED", "not set"),
-        "is_available":    gemini.is_available(),
-    }
-
 @app.get("/api/health")
 async def health():
     return {"status":"ok","service":"HireSense AI v2","gemini_enabled":gemini.is_available(),"model":os.getenv("GEMINI_MODEL","gemini-2.0-flash")}
