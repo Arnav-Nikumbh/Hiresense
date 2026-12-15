@@ -59,6 +59,10 @@ for category, skills in SKILLS_DB.items():
     ALL_SKILLS.extend(skills)
 ALL_SKILLS = sorted(set(ALL_SKILLS), key=len, reverse=True)  # Longer first for better matching
 
+MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1
+)}
+
 # Education keywords
 DEGREE_PATTERNS = [
     (r'\b(ph\.?d|doctor of philosophy)\b', 'PhD'),
@@ -87,7 +91,8 @@ SOFT_SKILLS = [
 SECTION_PATTERNS = {
     "experience": [
         r"(work\s*experience|professional\s*experience|employment(\s*history)?|"
-        r"career\s*history|work\s*history|positions?\s*held|job\s*history|internship)"
+        r"career\s*history|work\s*history|positions?\s*held|job\s*history|internships?|"
+        r"experience)"
     ],
     "education": [
         r"(education(al)?\s*(background|history|qualification)?|"
@@ -143,7 +148,9 @@ class ResumeParser:
             "certifications": self._extract_certifications(
                 sections.get("certifications", ""), cleaned
             ),
-            "total_experience_years": self._estimate_experience_years(cleaned),
+            "total_experience_years": self._estimate_experience_years(
+                sections.get("experience", ""), cleaned
+            ),
             "seniority_level": "",  # filled below
         }
 
@@ -432,32 +439,49 @@ class ResumeParser:
         
         return certs[:10]
 
-    def _estimate_experience_years(self, text: str) -> float:
-        """Estimate total years of experience from dates."""
+    def _estimate_experience_years(self, experience_text: str, full_text: str) -> float:
+        """Estimate total years of work experience from the experience section's dates.
+
+        Only the experience section is searched, so degree and project dates are not
+        counted. Months are counted as a half-open range [start, end), and overlapping
+        jobs are merged so the same month is never counted twice.
+        """
         date_ranges = re.findall(
-            r'((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*)?'
+            r'(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*)?'
             r'((?:19|20)\d{2})\s*[-–—to]+\s*'
-            r'(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*)?'
+            r'(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*)?'
             r'((?:19|20)\d{2}|present|current|now)',
-            text, re.IGNORECASE
+            experience_text, re.IGNORECASE
         )
-        
-        current_year = datetime.now().year
-        total_months = 0
-        
-        for _, start_year, end_year in date_ranges:
-            try:
-                start = int(start_year)
-                end = current_year if end_year.lower() in ('present', 'current', 'now') else int(end_year)
-                if 1990 <= start <= current_year and start <= end:
-                    total_months += (end - start) * 12
-            except (ValueError, AttributeError):
-                continue
-        
+
+        now = datetime.now()
+        this_month_end = now.year * 12 + now.month  # exclusive end, so this month counts
+        spans = []
+
+        for start_mon, start_year, end_mon, end_year in date_ranges:
+            # Months are numbered from year 0; a missing start month means January.
+            start = int(start_year) * 12 + MONTHS.get(start_mon[:3].lower(), 1) - 1
+            if end_year.lower() in ('present', 'current', 'now'):
+                end = this_month_end
+            elif end_mon:
+                end = int(end_year) * 12 + MONTHS[end_mon[:3].lower()]  # month after end month
+            else:
+                end = int(end_year) * 12  # year only: up to January of the end year
+            end = min(end, this_month_end)
+            if start >= 1990 * 12 and start < end:
+                spans.append((start, end))
+
+        total_months, covered_until = 0, 0
+        for start, end in sorted(spans):
+            start = max(start, covered_until)  # skip months an earlier job already counted
+            if end > start:
+                total_months += end - start
+            covered_until = max(covered_until, end)
+
         years = round(total_months / 12, 1)
-        
+
         # Also check for explicit mentions
-        explicit = re.search(r'(\d+)\+?\s*years?\s*(of\s*)?(?:experience|exp)', text, re.IGNORECASE)
+        explicit = re.search(r'(\d+)\+?\s*years?\s*(of\s*)?(?:experience|exp)', full_text, re.IGNORECASE)
         if explicit:
             exp_years = float(explicit.group(1))
             years = max(years, exp_years)
