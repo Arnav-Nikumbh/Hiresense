@@ -59,6 +59,62 @@ for category, skills in SKILLS_DB.items():
     ALL_SKILLS.extend(skills)
 ALL_SKILLS = sorted(set(ALL_SKILLS), key=len, reverse=True)  # Longer first for better matching
 
+# Other ways a skill is written (regex). These count wherever they appear.
+SKILL_ALIASES = {
+    "nodejs":     r"node\.?\s?js",
+    "nextjs":     r"next\.js",
+    "nuxtjs":     r"nuxt\.js",
+    "express":    r"express\.?js",
+    "go":         r"golang",
+    "rest":       r"rest(?:ful)?[\s-]*(?:apis?|services?|endpoints?)",
+    "spring":     r"spring[\s-]*(?:boot|framework|mvc|cloud)",
+    "springboot": r"spring[\s-]+boot",
+    "excel":      r"(?:ms|microsoft)\s+excel",
+}
+
+# Skills that are also everyday words or single letters. On their own they only count
+# as an item in a list ("Python, Go, SQL"), so "the rest of the team" is not REST.
+AMBIGUOUS_SKILLS = {
+    "c", "r", "go", "rest", "express", "spring", "less", "swift",
+    "chef", "puppet", "helm", "realm", "excel", "notion", "sketch",
+}
+
+# How these are written as product names. Written exactly like this in the middle of a
+# sentence ("services in Go"), they count; "go" or a sentence-initial "Go" doesn't.
+PROPER_NAME_FORMS = {
+    "go": "Go", "rest": "REST", "swift": "Swift", "excel": "Excel", "notion": "Notion",
+    "sketch": "Sketch", "chef": "Chef", "puppet": "Puppet", "helm": "Helm", "realm": "Realm",
+}
+_MID_SENTENCE = r"(?<=[a-z,] )"
+
+# A skill can't be glued to letters, digits, + or # (so "c" isn't found inside "c++").
+_SKILL_START = r"(?<![\w+#.])"
+_SKILL_END = r"(?![\w+#])"
+_LIST_BEFORE = r"(?:^|[,:;/|•·(]|\band\b|\bor\b)\s*"
+_LIST_AFTER = r"\s*(?=[,;/|•·)]|\.(?:\s|$)|$|\band\b|\bor\b)"
+
+
+def _skill_pattern(skill: str) -> "re.Pattern":
+    word = _SKILL_START + re.escape(skill) + _SKILL_END
+    if skill in AMBIGUOUS_SKILLS:
+        word = _LIST_BEFORE + word + _LIST_AFTER
+    forms = [word]
+    if skill in PROPER_NAME_FORMS:
+        # (?-i:...) makes just this part case-sensitive.
+        forms.append("(?-i:" + _MID_SENTENCE + re.escape(PROPER_NAME_FORMS[skill]) + ")" + _SKILL_END)
+    if skill in SKILL_ALIASES:
+        forms.append(_SKILL_START + "(?:" + SKILL_ALIASES[skill] + ")" + _SKILL_END)
+    return re.compile("|".join(forms), re.IGNORECASE | re.MULTILINE)
+
+
+_SKILL_PATTERNS = {skill: _skill_pattern(skill) for skill in ALL_SKILLS}
+
+
+def mentions_skill(text: str, skill: str) -> bool:
+    """True if the text mentions this taxonomy skill."""
+    return _SKILL_PATTERNS[skill].search(text) is not None
+
+
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1
 )}
@@ -244,14 +300,9 @@ class ResumeParser:
     def _extract_skills(self, text: str) -> Dict[str, Any]:
         # Technical skills by category
         found_skills = {}
-        text_lower = text.lower()
-        
+
         for category, skills in SKILLS_DB.items():
-            matched = []
-            for skill in skills:
-                pattern = r'\b' + re.escape(skill) + r'\b'
-                if re.search(pattern, text_lower):
-                    matched.append(skill)
+            matched = [skill for skill in skills if mentions_skill(text, skill)]
             if matched:
                 found_skills[category] = matched
         

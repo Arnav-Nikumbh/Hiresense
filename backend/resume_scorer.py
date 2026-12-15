@@ -146,13 +146,8 @@ class ResumeScorer:
         return suggestions
     
     def _extract_jd_skills(self, jd: str) -> List[str]:
-        from nlp_engine import ALL_SKILLS
-        found = []
-        jd_lower = jd.lower()
-        for skill in ALL_SKILLS:
-            if re.search(r'\b' + re.escape(skill) + r'\b', jd_lower):
-                found.append(skill)
-        return found
+        from nlp_engine import ALL_SKILLS, mentions_skill
+        return [skill for skill in ALL_SKILLS if mentions_skill(jd, skill)]
     
     def _extract_keywords(self, text: str) -> List[str]:
         """Extract important keywords using TF-IDF-like scoring."""
